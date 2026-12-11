@@ -1,0 +1,7 @@
+.venv/
+.openminion/
+tools/
+logs/
+entered.json
+__pycache__/
+*.pyc
