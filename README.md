@@ -36,6 +36,11 @@ ollama pull qwen2.5:1.5b && ollama serve
 ## Run
 
 ```bash
+# one-run demo: extraction -> ranking/filters -> model brief ->
+# approval-gated write -> dedup re-scan (all four behaviours)
+NO_PROXY=localhost,127.0.0.1 .venv/bin/python scripts/demo.py --with-model
+.venv/bin/python scripts/demo.py   # deterministic, no model
+
 # deterministic only (no model)
 .venv/bin/python -m oddsscout.cli --input examples/contests.json
 
@@ -54,8 +59,16 @@ Note: if your environment sets `NO_PROXY` with bracketed IPv6 entries
 (e.g. `[::1]`), the local provider client fails with
 `InvalidURL: Invalid port: ':1]'`; run with `NO_PROXY=localhost,127.0.0.1`.
 
+## Hackathon notes
+
+- `notes/BUILDING_BLOCKS.md` — building blocks tested, bugs with
+  reproduction steps (NO_PROXY parsing, freshness misrouting,
+  structured-output wrapper discard, small-model arithmetic).
+- `notes/WHAT_WE_LEARNED.md` — actionable product feedback.
+- `SPIKE.md` — Day-1 real-model-path spike record.
+
 ## Status
 
-Day 1: model path verified (local Ollama qwen2.5:1.5b through the SDK),
-skeleton + end-to-end demo working. Next: richer sample data, approval-gate
-demo recording, Building Blocks / What We Learned notes, demo video, PR.
+Model path verified (local Ollama qwen2.5:1.5b through the SDK, zero
+credentials); one-run demo shows extraction, odds ranking/filtering,
+model brief, approval gate and ledger dedup; 6 unit tests pass.

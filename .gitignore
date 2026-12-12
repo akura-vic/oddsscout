@@ -5,3 +5,4 @@ logs/
 entered.json
 __pycache__/
 *.pyc
+demo-entered.json

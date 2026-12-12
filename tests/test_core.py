@@ -33,5 +33,25 @@ class TestCore(unittest.TestCase):
             self.assertEqual(EnteredLedger(path).names, {"Winter Meme Sprint"})
 
 
+    def test_min_odds_threshold(self):
+        contests = [c("tiny", places=5, participants=80),
+                    c("mega", places=1, participants=40000)]
+        kept, dropped = filter_contests(contests, min_win_probability=0.001)
+        self.assertEqual([x.name for x in kept], ["tiny"])
+        self.assertIn("below threshold", dropped[0][1])
+
+    def test_parse_extracted_tolerant(self):
+        from oddsscout.agent_layer import parse_extracted
+        flat = ('{"name": "Harbor Lights Photo Walk", "entry_fee_usd": 0, '
+                '"prize_pool_usd": 240, "paid_places": 4, "participants": 320, '
+                '"deadline_days": 6}')
+        # The 1.5b model wrapped its reply in {"contest": {...}} (Day-1 spike).
+        wrapped = '{"contest": ' + flat + '}'
+        for text in (flat, wrapped, "```json\n" + flat + "\n```"):
+            got = parse_extracted(text)
+            self.assertEqual(got.name, "Harbor Lights Photo Walk")
+            self.assertEqual(got.paid_places, 4)
+
+
 if __name__ == "__main__":
     unittest.main()
