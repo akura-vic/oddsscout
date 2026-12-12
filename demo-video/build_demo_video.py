@@ -64,7 +64,7 @@ SEGMENTS = [
      "numbers it is told not to change. Extraction and explanation are "
      "model work; every probability is exact."),
     ("s5", "[4/4] Approval gate + dedup", "dangerous=True tool behind the human approval callback",
-     section("[4/4]"),
+     [ln for ln in section("[4/4]") if not ln.startswith("Done in")],
      "Step four: marking the top pick as entered is a dangerous tool, "
      "routed through OpenMinion's human approval callback. Nothing is "
      "written until the human approves. Then a re-scan proves the ledger "
@@ -84,7 +84,7 @@ SEGMENTS = [
 ]
 
 
-def wrap_lines(lines, width=96):
+def wrap_lines(lines, width=88):
     out = []
     for ln in lines:
         if len(ln) <= width:

@@ -2,7 +2,10 @@
 
 Status: ready to submit once the dedicated Hackathon #5 repository URL
 is published (official docs page still says "The repository URL will be
-added before kickoff", checked 2026-12-12). If the target turns out to
+added before kickoff", checked 2026-12-12). Other entrants are also
+submitting BUIDLs on DoraHacks (hackathon 2418), so final submission =
+DoraHacks BUIDL form with this same content + PR if/when the repo URL
+appears. Deadline 2026-12-19 15:59 CST. If the target turns out to
 be a submissions folder in that repo, add one file `oddsscout.md` with
 the body below; if it is a link-list README, add the one-line entry.
 
