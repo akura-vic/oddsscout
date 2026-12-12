@@ -83,6 +83,14 @@ was used, so nothing below claims anything about those paths.
 - This is a model limitation, not an SDK bug — but the SDK could help:
   see What We Learned. Our design rule became: the model extracts and
   explains; deterministic code computes and validates every number.
+- Follow-up (Day-2 demo run): even with all numbers pre-computed, the
+  model's brief claimed the 4th-ranked contest (0.25%) had "the highest
+  win probability ... ranked 1st". Pre-computed facts do not guarantee
+  faithful prose. Fix shipped: the brief is validated against the
+  ranking (must name the true top pick with its true odds), retried
+  once with corrective feedback, and replaced by a deterministic
+  fallback line if it fails twice (`brief_is_faithful`, unit-tested
+  with the actual wrong brief).
 
 ### 5. Latency is opaque
 

@@ -53,5 +53,17 @@ class TestCore(unittest.TestCase):
             self.assertEqual(got.paid_places, 4)
 
 
+    def test_brief_faithfulness_guard(self):
+        from oddsscout.agent_layer import brief_is_faithful
+        ranked = [c("Tiny Sticker Jam", places=5, participants=80),
+                  c("Winter Meme Sprint", places=3, participants=1200)]
+        # The actual wrong brief from the Day-2 demo run:
+        wrong = ("Winter Meme Sprint has the highest win probability at "
+                 "0.25%, expected value of $0.25, and is ranked 1st.")
+        self.assertFalse(brief_is_faithful(wrong, ranked))
+        self.assertTrue(brief_is_faithful(
+            "Top pick: Tiny Sticker Jam — win odds 6.25%.", ranked))
+
+
 if __name__ == "__main__":
     unittest.main()

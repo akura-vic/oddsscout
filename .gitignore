@@ -6,3 +6,8 @@ entered.json
 __pycache__/
 *.pyc
 demo-entered.json
+demo-video/*.png
+demo-video/*.mp3
+demo-video/*.mp4
+demo-video/*.srt
+demo-video/list.txt

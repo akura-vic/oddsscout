@@ -40,4 +40,4 @@ OpenMinion workflow:
 Model: local Ollama qwen2.5:1.5b via the SDK's ollama provider —
 zero credentials, fully reproducible. Run:
 `NO_PROXY=localhost,127.0.0.1 .venv/bin/python scripts/demo.py --with-model`
-(deterministic mode without the flag; 6 unit tests included).
+(deterministic mode without the flag; 7 unit tests included).

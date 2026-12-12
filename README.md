@@ -71,4 +71,4 @@ Note: if your environment sets `NO_PROXY` with bracketed IPv6 entries
 
 Model path verified (local Ollama qwen2.5:1.5b through the SDK, zero
 credentials); one-run demo shows extraction, odds ranking/filtering,
-model brief, approval gate and ledger dedup; 6 unit tests pass.
+model brief, approval gate and ledger dedup; 7 unit tests pass.

@@ -85,21 +85,58 @@ def extract_contest(blurb: str, *, timeout_seconds: float = 900) -> Contest:
     raise RuntimeError(f"extraction failed after retry: {last_error}")
 
 
+def brief_is_faithful(text: str, ranked: list[Contest]) -> bool:
+    """Guard: brief must name the true top pick with its true odds.
+
+    Day-2 demo finding: the 1.5b model once wrote that the 4th-ranked
+    contest (0.25%) had "the highest win probability ... ranked 1st".
+    Pre-computed numbers are not enough; the prose needs checking too.
+    """
+    if not ranked:
+        return False
+    top = ranked[0]
+    odds_forms = {f"{top.win_probability:.2%}", f"{top.win_probability:.4%}"}
+    return top.name in text and any(o in text for o in odds_forms)
+
+
 def explain_ranking(ranked: list[Contest], *, timeout_seconds: float = 900) -> str:
-    """Ask the model to explain a ranking whose numbers are pre-computed."""
+    """Ask the model to explain a ranking whose numbers are pre-computed.
+
+    The brief is validated against the ranking (top pick + its odds);
+    one retry with corrective feedback, then a deterministic fallback
+    line rather than publishing a wrong brief.
+    """
     from openminion import Agent
 
-    facts = json.dumps([contest_to_dict(c) for c in ranked], indent=2)
+    lines = "\n".join(
+        f"{i}. {c.name} — win odds {c.win_probability:.2%} "
+        f"({c.paid_places}/{c.participants}), pool ${c.prize_pool_usd:g}, "
+        f"EV ${c.expected_value_usd:.2f}"
+        for i, c in enumerate(ranked, 1)
+    )
     prompt = (
         SELF_CONTAINED
-        + "These contests are already ranked by win probability with all "
-        "numbers computed. Write a short brief (one line per contest) "
-        "explaining the ranking. Do not recompute or change any number.\n\n"
-        + facts
+        + "These contests are ALREADY ranked, best first (rank 1 has the "
+        "highest win odds). Write a short brief of 2-3 sentences. Your "
+        f"first sentence must start with 'Top pick: {ranked[0].name}' and "
+        f"state its win odds {ranked[0].win_probability:.2%}. "
+        "Do not recompute, change, or re-rank any number.\n\n" + lines
     )
-    with Agent(instructions="You write concise contest-entry briefs.") as agent:
-        result = agent.run(prompt, timeout_seconds=timeout_seconds)
-    return result.text
+    for _ in range(2):
+        with Agent(instructions="You write concise contest-entry briefs.") as agent:
+            result = agent.run(prompt, timeout_seconds=timeout_seconds)
+        if brief_is_faithful(result.text, ranked):
+            return result.text
+        prompt += (
+            "\n\nYour previous brief was wrong: it did not name "
+            f"{ranked[0].name} ({ranked[0].win_probability:.2%}) as the "
+            "top pick. Rank 1 above is the highest win odds. Try again."
+        )
+    top = ranked[0]
+    return (f"Top pick: {top.name} — win odds {top.win_probability:.2%} "
+            f"({top.paid_places}/{top.participants}), pool "
+            f"${top.prize_pool_usd:g}. (deterministic fallback: model "
+            "brief failed validation twice)")
 
 
 def mark_entered_with_approval(
